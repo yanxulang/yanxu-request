@@ -1,0 +1,97 @@
+引「../src/言访.yx」为 言访；
+
+引「标准:字节」为 字节；
+
+引「标准:测试」为 测试；
+
+法 重定向（状态：数，地址：文，位置：文）：典 则
+    归 {「状态」：状态，「地址」：地址，「首部」：{「location」：位置}，「正文」：字节.从文字（「」）}；
+终
+
+法 成功（地址：文，正文：文）：典 则
+    归 {「状态」：200，「地址」：地址，「首部」：{「content-type」：「text/plain」}，「正文」：字节.从文字（正文）}；
+终
+
+定 跨域Mock 为 言访.Mock传输（）.排响应（重定向（302，「https://a.example/start」，「https://b.example/final」））.排响应（成功（「https://b.example/final」，「done」））；
+
+定 跨域响应 为 言访.客户端（）.使用传输（跨域Mock）.发文（「https://a.example/start」）.Cookie（{「session」：「secret」}）.Bearer认证（「token.secret」）.JSON正文（{「secret」：「value」}）.发送（）；
+
+测试.相等（跨域响应.文字正文（），「done」）；
+
+测试.相等（长度（跨域响应.重定向历史），1）；
+
+测试.相等（跨域响应.重定向历史【0】【「状态」】，302）；
+
+测试.相等（跨域响应.重定向历史【0】【「下一地址」】，「https://b.example/final」）；
+
+定 跨域第二跳：典 为 跨域Mock.各请求（）【1】；
+
+测试.相等（跨域第二跳【「方法」】，「GET」）；
+
+测试.相等（跨域第二跳【「正文」】，空）；
+
+测试.断言（非 包含（键列（跨域第二跳【「首部」】），「authorization」），「跨域重定向必须移除 Authorization」）；
+
+测试.断言（非 包含（键列（跨域第二跳【「首部」】），「cookie」），「跨域重定向必须移除 Cookie」）；
+
+测试.断言（非 包含（键列（跨域第二跳【「首部」】），「content-type」），「改写 GET 时必须移除正文首部」）；
+
+定 同域Mock 为 言访.Mock传输（）.排响应（重定向（307，「https://api.example.com/start」，「/next」））.排响应（成功（「https://api.example.com/next」，「kept」））；
+
+定 同域响应 为 言访.客户端（）.使用传输（同域Mock）.发文（「https://api.example.com/start」）.Bearer认证（「same.token」）.文字正文（「payload」）.发送（）；
+
+测试.相等（同域响应.文字正文（），「kept」）；
+
+定 同域第二跳：典 为 同域Mock.各请求（）【1】；
+
+测试.相等（同域第二跳【「方法」】，「POST」）；
+
+测试.相等（字节.转文字（同域第二跳【「正文」】），「payload」）；
+
+测试.相等（同域第二跳【「首部」】【「authorization」】，「Bearer same.token」）；
+
+定 不跟随Mock 为 言访.Mock传输（）.排响应（重定向（302，「https://api.example.com/a」，「/b」））；
+
+定 不跟随响应 为 言访.客户端（）.使用传输（不跟随Mock）.跟随重定向（假）.取（「https://api.example.com/a」）.发送（）；
+
+测试.相等（不跟随响应.状态，302）；
+
+测试.相等（长度（不跟随响应.重定向历史），0）；
+
+测试.相等（不跟随Mock.请求数（），1）；
+
+法 取错（操作：法）：典 则
+    试 则
+        操作（）；
+    救 所误 则
+        归 言访.错误详情（所误）；
+    终
+    归 {}；
+终
+
+定 循环Mock 为 言访.Mock传输（）.排响应（重定向（302，「https://api.example.com/a」，「/b」））.排响应（重定向（302，「https://api.example.com/b」，「/a」））；
+
+法 触发循环（）：空 则
+    言访.客户端（）.使用传输（循环Mock）.取（「https://api.example.com/a」）.发送（）；
+    归 空；
+终
+
+测试.相等（取错（触发循环）【「代码」】，「YANFANG_REDIRECT_LOOP」）；
+
+定 上限Mock 为 言访.Mock传输（）.排响应（重定向（302，「https://api.example.com/a」，「/b」））；
+
+法 触发上限（）：空 则
+    言访.客户端（）.使用传输（上限Mock）.最大重定向（0）.取（「https://api.example.com/a」）.发送（）；
+    归 空；
+终
+
+测试.相等（取错（触发上限）【「代码」】，「YANFANG_REDIRECT_LIMIT」）；
+
+定 坏位置Mock 为 言访.Mock传输（）.排响应（重定向（302，「https://api.example.com/a」，「http://[bad」））；
+
+法 触发坏位置（）：空 则
+    言访.客户端（）.使用传输（坏位置Mock）.取（「https://api.example.com/a」）.发送（）；
+    归 空；
+终
+
+测试.相等（取错（触发坏位置）【「代码」】，「YANFANG_REDIRECT_URL」）；
