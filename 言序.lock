@@ -1,0 +1,60 @@
+lock_version = 2
+manifest_checksum = "fabfeec51752b54fd623d478d5c2d42a4e8b6e9a8728b42fdcf131ab098752f6"
+target = "aarch64-apple-darwin"
+generator = "1.1.6"
+
+[root_dependencies]
+"言录" = "言录@1.0.0#4aa44851d793-c54abeddd65b8ba4"
+"言据" = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
+"言韧" = "言韧@1.0.0#283420c6a05e-cd0ac68482a8e8e4"
+
+[root_dev_dependencies]
+
+[[package]]
+id = "言录@1.0.0#4aa44851d793-c54abeddd65b8ba4"
+name = "言录"
+version = "1.0.0"
+source = "git:https://github.com/yanxulang/yanxu-log.git"
+revision = "6922c55e52b6c18f0c676519f022bc980905b9a6"
+checksum = "c54abeddd65b8ba4c3ffe45e3715683d5a3939390344d02c37f7e6fa88dae73e"
+entry = "src/言录.yx"
+target = "aarch64-apple-darwin"
+minimum_yanxu = ">=1.1.6"
+
+[package.dependencies]
+"言据" = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
+
+[package.exports]
+"默认" = "src/言录.yx"
+
+[[package]]
+id = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
+name = "言据"
+version = "1.2.0"
+source = "git:https://github.com/yanxulang/yanju.git"
+revision = "8d5c206982325ae8ff9a258c87368f308bcd393a"
+checksum = "def74ca3b32fd5040bccce9ecd79fb139ce290a4e65a1def1f8b8deb3ae4732d"
+entry = "src/言据.yx"
+target = "aarch64-apple-darwin"
+minimum_yanxu = ">=1.1.6"
+
+[package.dependencies]
+
+[package.exports]
+"默认" = "src/言据.yx"
+
+[[package]]
+id = "言韧@1.0.0#283420c6a05e-cd0ac68482a8e8e4"
+name = "言韧"
+version = "1.0.0"
+source = "git:https://github.com/yanxulang/yanxu-retry.git"
+revision = "48c77a650a9a22a790e38be28b2d08ad7fc89128"
+checksum = "cd0ac68482a8e8e4698699fd7a2f8d9e95226b1c6aec664220d690413d84bb65"
+entry = "src/言韧.yx"
+target = "aarch64-apple-darwin"
+minimum_yanxu = ">=1.1.6"
+
+[package.dependencies]
+
+[package.exports]
+"默认" = "src/言韧.yx"

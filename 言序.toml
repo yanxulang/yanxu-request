@@ -1,0 +1,29 @@
+[包]
+格式 = 2
+名称 = "言访"
+版本 = "0.1.0"
+言序 = ">=1.1.6"
+入口 = "src/言访.yx"
+说明 = "言序现代 HTTP 客户端、请求构建器与可注入传输库"
+许可 = "MIT"
+作者 = ["言序社区"]
+
+[依赖]
+言据 = { git = "https://github.com/yanxulang/yanju.git", 修订 = "v1.2.0", 版 = "^1.2" }
+言韧 = { git = "https://github.com/yanxulang/yanxu-retry.git", 修订 = "v1.0.0", 版 = "^1.0" }
+言录 = { git = "https://github.com/yanxulang/yanxu-log.git", 修订 = "v1.0.0", 版 = "^1.0" }
+
+[权限]
+文件 = []
+网络 = []
+TCP监听 = []
+UDP绑定 = []
+环境 = []
+进程 = false
+原生扩展 = false
+
+[导出]
+默认 = "src/言访.yx"
+
+[构建]
+目标 = "字节码"
