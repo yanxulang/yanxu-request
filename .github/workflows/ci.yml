@@ -1,0 +1,194 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: 稳定版质量门禁
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          repository: YanXuLang/yanxu
+          path: .yanxu/toolchain
+          ref: v1.1.10
+      - name: 构建当前稳定言序
+        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --bin yanxu
+      - name: 清单、权限与文档结构
+        shell: sh
+        run: |
+          set -eu
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/debug/yanxu"
+          "$yanxu" 包 .
+          for file in README.md LICENSE CHANGELOG.md COMPATIBILITY.md SECURITY.md CONTRIBUTING.md docs/API.md docs/GUIDE.md docs/ARCHITECTURE.md docs/ERRORS.md docs/PERFORMANCE.md docs/SECURITY_MODEL.md docs/RELEASE_NOTES_1.0.0.md; do test -s "$file"; done
+          test "$(find tests -type f -name '*.yx' | wc -l)" -eq 8
+          test "$(find examples -type f -name '*.yx' | wc -l)" -eq 2
+          test "$(find benchmarks -type f -name '*.yx' | wc -l)" -eq 1
+          test "$(find integration -type f -name '*.yx' | wc -l)" -eq 1
+          grep -F '版本 = "1.0.0"' 言序.toml
+          grep -F '公 定 版本：文 为 「1.0.0」；' src/言访.yx
+          grep -F '言序 = ">=1.1.10"' 言序.toml
+          grep -F '许可 = "MIT"' 言序.toml
+          grep -F '文件 = []' 言序.toml
+          grep -F '网络 = []' 言序.toml
+          grep -F 'TCP监听 = []' 言序.toml
+          grep -F 'UDP绑定 = []' 言序.toml
+          grep -F '环境 = []' 言序.toml
+          grep -F '进程 = false' 言序.toml
+          grep -F '原生扩展 = false' 言序.toml
+      - name: 格式、静态检查与 API 覆盖
+        shell: sh
+        run: |
+          set -eu
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/debug/yanxu"
+          find src tests examples benchmarks integration -type f -name '*.yx' -print | while IFS= read -r file; do
+            "$yanxu" 格 "$file" | cmp - "$file"
+            "$yanxu" 查 "$file"
+          done
+          "$yanxu" 文 src/言访.yx "$RUNNER_TEMP/generated-api.md"
+          for symbol in 版本 错误详情 编码查询 编码表单 编码Multipart 标准网络传输 Mock传输 自定义传输 录制传输 回放传输 客户端 响应; do
+            grep -F "$symbol" "$RUNNER_TEMP/generated-api.md"
+          done
+          for section in 请求构建器 中间件契约 响应 传输; do
+            grep -F "$section" docs/API.md
+          done
+      - name: 规格、示例、基准、包锁与发布构建
+        shell: sh
+        run: |
+          set -eu
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/debug/yanxu"
+          export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
+          "$yanxu" 试 tests --json > "$RUNNER_TEMP/spec.json"
+          jq -e '.summary.failed == 0 and .summary.passed == 8' "$RUNNER_TEMP/spec.json"
+          cat "$RUNNER_TEMP/spec.json"
+          for file in tests/*.yx; do printf '字节码规格：%s\n' "$file"; "$yanxu" 字节 "$file"; done
+          for file in examples/*.yx; do
+            printf '树示例：%s\n' "$file"; "$yanxu" "$file"
+            printf '字节码示例：%s\n' "$file"; "$yanxu" 字节 "$file"
+          done
+          "$yanxu" benchmarks/请求编码.yx
+          "$yanxu" 字节 benchmarks/请求编码.yx
+          "$yanxu" 兼容 tests --json > "$RUNNER_TEMP/tests-compat.json"
+          jq -e '[.cases[].passed] | all' "$RUNNER_TEMP/tests-compat.json"
+          cp 言序.lock "$RUNNER_TEMP/lock.before"
+          "$yanxu" 包 锁 .
+          "$yanxu" 包 锁 --离线 .
+          "$yanxu" 编 . -o "$RUNNER_TEMP/yanxu-request-release.yxb" --release
+          test -s "$RUNNER_TEMP/yanxu-request-release.yxb"
+          sed -e '/^generator = /d' -e '/^target = /d' "$RUNNER_TEMP/lock.before" > "$RUNNER_TEMP/lock.expected"
+          sed -e '/^generator = /d' -e '/^target = /d' 言序.lock > "$RUNNER_TEMP/lock.actual"
+          cmp "$RUNNER_TEMP/lock.expected" "$RUNNER_TEMP/lock.actual"
+          git diff --exit-code -- . ':(exclude,top)言序.lock'
+          test -z "$(git ls-files --others --exclude-standard)"
+
+  integration:
+    name: 回环 HTTP 与 HTTPS · 言序 1.1.10
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          repository: YanXuLang/yanxu
+          path: .yanxu-integration
+          ref: v1.1.10
+      - name: 构建最低言序工具链
+        run: cargo build --manifest-path .yanxu-integration/Cargo.toml --locked --bin yanxu
+      - name: 状态、正文、重定向、超时、TLS 与断连
+        shell: sh
+        run: |
+          set -eu
+          yanxu="$GITHUB_WORKSPACE/.yanxu-integration/target/debug/yanxu"
+          python3 -B integration/本地服务.py --yanxu "$yanxu" --backend tree
+          python3 -B integration/本地服务.py --yanxu "$yanxu" --backend vm
+
+  compatibility:
+    name: 言序 1.1.10 · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          repository: YanXuLang/yanxu
+          path: .yanxu-minimum
+          ref: v1.1.10
+      - name: 构建最低言序
+        run: cargo build --manifest-path .yanxu-minimum/Cargo.toml --locked --bin yanxu
+      - name: 跨平台兼容验证
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/debug/yanxu.exe"
+            export YANXU_CACHE="$(cygpath -w "$RUNNER_TEMP/yanxu-cache")"
+          else
+            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/debug/yanxu"
+            export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
+          fi
+          "$yanxu" --version
+          "$yanxu" 包 .
+          find src tests examples benchmarks integration -type f -name '*.yx' -print | while IFS= read -r file; do
+            "$yanxu" 格 "$file" | cmp - "$file"
+            "$yanxu" 查 "$file"
+          done
+          "$yanxu" 试 tests --json > "$RUNNER_TEMP/spec.json"
+          jq -e '.summary.failed == 0 and .summary.passed == 8' "$RUNNER_TEMP/spec.json"
+          for file in tests/*.yx; do printf '字节码规格：%s\n' "$file"; "$yanxu" 字节 "$file"; done
+          for file in examples/*.yx; do
+            "$yanxu" "$file"
+            "$yanxu" 字节 "$file"
+          done
+          "$yanxu" benchmarks/请求编码.yx
+          "$yanxu" 字节 benchmarks/请求编码.yx
+          "$yanxu" 兼容 tests --json > "$RUNNER_TEMP/tests-compat.json"
+          jq -e '[.cases[].passed] | all' "$RUNNER_TEMP/tests-compat.json"
+          cp 言序.lock "$RUNNER_TEMP/lock.before"
+          "$yanxu" 包 锁 .
+          "$yanxu" 包 锁 --离线 .
+          "$yanxu" 编 . -o "$RUNNER_TEMP/yanxu-request.yxb" --release
+          test -s "$RUNNER_TEMP/yanxu-request.yxb"
+          sed -e '/^generator = /d' -e '/^target = /d' "$RUNNER_TEMP/lock.before" > "$RUNNER_TEMP/lock.expected"
+          sed -e '/^generator = /d' -e '/^target = /d' 言序.lock > "$RUNNER_TEMP/lock.actual"
+          cmp "$RUNNER_TEMP/lock.expected" "$RUNNER_TEMP/lock.actual"
+
+  metadata:
+    name: 新增元数据门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
+        with:
+          fetch-depth: 0
+      - name: 检查分支、PR 与新增提交
+        shell: sh
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_BRANCH: ${{ github.head_ref || github.ref_name }}
+          PR_TITLE: ${{ github.event.pull_request.title || '' }}
+          PR_BODY: ${{ github.event.pull_request.body || '' }}
+        run: |
+          set -eu
+          if printf '%s\n%s\n%s\n' "$HEAD_BRANCH" "$PR_TITLE" "$PR_BODY" | grep -Eiq 'co[d]ex'; then
+            echo '分支或 PR 元数据包含禁用词'
+            exit 1
+          fi
+          if test -n "$BASE_SHA" && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            if git log "$BASE_SHA"..HEAD --format='%H%n%an%n%ae%n%cn%n%ce%n%s%n%b' | grep -Eiq 'co[d]ex'; then
+              echo '新增提交元数据包含禁用词'
+              exit 1
+            fi
+          fi
