@@ -21,7 +21,7 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu/toolchain
-          ref: v1.1.10
+          ref: v1.1.11
       - name: 构建当前稳定言序
         run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --bin yanxu
       - name: 清单、权限与文档结构
@@ -37,7 +37,7 @@ jobs:
           test "$(find integration -type f -name '*.yx' | wc -l)" -eq 1
           grep -F '版本 = "1.0.0"' 言序.toml
           grep -F '公 定 版本：文 为 「1.0.0」；' src/言访.yx
-          grep -F '言序 = ">=1.1.10"' 言序.toml
+          grep -F '言序 = ">=1.1.11"' 言序.toml
           grep -F '许可 = "MIT"' 言序.toml
           grep -F '文件 = []' 言序.toml
           grep -F '网络 = []' 言序.toml
@@ -92,7 +92,7 @@ jobs:
           test -z "$(git ls-files --others --exclude-standard)"
 
   integration:
-    name: 回环 HTTP 与 HTTPS · 言序 1.1.10
+    name: 回环 HTTP 与 HTTPS · 言序 1.1.11
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -101,7 +101,7 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu-integration
-          ref: v1.1.10
+          ref: v1.1.11
       - name: 构建最低言序工具链
         run: cargo build --manifest-path .yanxu-integration/Cargo.toml --locked --bin yanxu
       - name: 状态、正文、重定向、超时、TLS 与断连
@@ -113,7 +113,7 @@ jobs:
           python3 -B integration/本地服务.py --yanxu "$yanxu" --backend vm
 
   compatibility:
-    name: 言序 1.1.10 · ${{ matrix.os }}
+    name: 言序 1.1.11 · ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -126,7 +126,7 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu-minimum
-          ref: v1.1.10
+          ref: v1.1.11
       - name: 构建最低言序
         run: cargo build --manifest-path .yanxu-minimum/Cargo.toml --locked --bin yanxu
       - name: 跨平台兼容验证

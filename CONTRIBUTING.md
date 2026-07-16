@@ -29,7 +29,7 @@ python3 -B yanxu-libraries-workspace/repos/yanxu-request/integration/本地服�
   --backend tree
 ```
 
-把`--backend`改为`vm`后再执行一次。发布改动还必须用最低言序 1.1.10 重复门禁，并让最低工具链最后生成`言序.lock`。
+把`--backend`改为`vm`后再执行一次。发布改动还必须用最低言序 1.1.11 重复门禁，并让最低工具链最后生成`言序.lock`。
 
 ## 测试要求
 

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/yanxulang/yanxu-request/actions/workflows/ci.yml/badge.svg)](https://github.com/yanxulang/yanxu-request/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Yanxu 1.1.10+](https://img.shields.io/badge/言序-1.1.10%2B-b33.svg)](https://github.com/yanxulang/yanxu)
+[![Yanxu 1.1.11+](https://img.shields.io/badge/言序-1.1.11%2B-b33.svg)](https://github.com/yanxulang/yanxu)
 
 `yanxu-request`（中文包名“言访”）是言序的现代 HTTP 客户端库。稳定版 `1.0.0` 提供有界请求构建、真实 HTTP/HTTPS 传输、JSON 与言据、认证、重试、中间件、脱敏日志、可注入传输以及确定性的录制回放。
 
@@ -87,7 +87,7 @@ yanbao install
 
 ## 兼容性与已知边界
 
-- 最低言序为 `1.1.10`。该版本保证非 2xx 响应正文可见，并把证书校验失败稳定分类为 `NET_TLS`；
+- 最低言序为 `1.1.11`。该版本保证非 2xx 响应正文可见、证书校验失败稳定分类为 `NET_TLS`，并修复 Windows 锁定 Git 依赖的 YXB 构建；
 - 标准网络传输由言序运行时负责 HTTP/HTTPS 和证书校验，固定最多自动跟随 5 次重定向。它不支持关闭自动重定向、自定义次数、逐跳历史、细分连接/读/写超时或重复响应首部；请求这些能力会明确失败；
 - 完整的重定向控制、逐跳历史、重复首部与细分超时只在正确声明能力的自定义或 Mock 传输上可用；
 - 网络响应会先在`最大响应字节`预算内完整缓冲，再执行`分块消费`或`下载到`；1.0 不提供套接字级流式下载；

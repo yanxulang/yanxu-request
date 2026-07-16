@@ -13,7 +13,7 @@
 
 ## 网络错误
 
-标准传输保留运行时`NET_*`代码。常见代码包括`NET_DNS`、`NET_CONNECT`、`NET_TIMEOUT`、`NET_TLS`、`NET_READ`、`NET_WRITE`、`NET_LIMIT`、`NET_PERMISSION`与`NET_STATUS`。言序 1.1.10 下 4xx/5xx 是正常响应，不应产生`NET_STATUS`；`NET_STATUS`仅可能来自不符合最低版本契约的运行时或自定义传输。
+标准传输保留运行时`NET_*`代码。常见代码包括`NET_DNS`、`NET_CONNECT`、`NET_TIMEOUT`、`NET_TLS`、`NET_READ`、`NET_WRITE`、`NET_LIMIT`、`NET_PERMISSION`与`NET_STATUS`。言序 1.1.11 下 4xx/5xx 是正常响应，不应产生`NET_STATUS`；`NET_STATUS`仅可能来自不符合最低版本契约的运行时或自定义传输。
 
 默认重试只包括 DNS、超时、连接、读取和写入失败，不包括 TLS、权限、响应超限或请求格式错误。
 
