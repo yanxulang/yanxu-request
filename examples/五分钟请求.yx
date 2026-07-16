@@ -1,0 +1,15 @@
+引「../src/言访.yx」为 言访；
+
+引「标准:字节」为 字节；
+
+引「标准:JSON」为 JSON；
+
+定 Mock 为 言访.Mock传输（）.排响应（{「状态」：201，「地址」：「https://api.example.com/users」，「首部」：{「content-type」：「application/json; charset=utf-8」}，「正文」：字节.从文字（「{"id":42,"name":"子衿"}」）}）；
+
+定 客户端 为 言访.客户端（）.基础地址（「https://api.example.com/」）.默认首部（{「Accept」：「application/json」}）.总超时（5000）.使用传输（Mock）；
+
+定 响应 为 客户端.发文（「users」）.JSON正文（{「name」：「子衿」}）.请求编号（「example-create-user」）.发送（）.确保成功（）；
+
+定 用户：典 为 响应.解析JSON（）；
+
+言 （（「已创建用户 #」 加 JSON.序列化（用户【「id」】）） 加 （「：」 加 用户【「name」】））；

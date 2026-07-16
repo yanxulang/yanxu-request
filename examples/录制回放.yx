@@ -1,0 +1,19 @@
+引「../src/言访.yx」为 言访；
+
+引「标准:字节」为 字节；
+
+定 底层 为 言访.Mock传输（）.排响应（{「状态」：200，「地址」：「https://api.example.com/profile」，「首部」：{「content-type」：「application/vnd.yanxu.yanju; version=1; charset=utf-8」}，「正文」：字节.从文字（「据【「姓名\」：「青青子衿\」】」）}）；
+
+定 录制 为 言访.录制传输（底层）；
+
+定 客户端 为 言访.客户端（）.使用传输（录制）；
+
+定 首次 为 客户端.取（「https://api.example.com/profile」）.请求编号（「profile-example」）.发送（）；
+
+言 首次.解析言据（）【「姓名」】；
+
+定 回放 为 言访.自言据回放（录制.导出言据（），真）；
+
+定 再现 为 言访.客户端（）.使用传输（回放）.取（「https://api.example.com/profile」）.请求编号（「profile-example」）.发送（）；
+
+言 再现.解析言据（）【「姓名」】；
