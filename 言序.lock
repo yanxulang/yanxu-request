@@ -1,7 +1,7 @@
 lock_version = 2
-manifest_checksum = "fabfeec51752b54fd623d478d5c2d42a4e8b6e9a8728b42fdcf131ab098752f6"
+manifest_checksum = "da10868beac66e39c182a9c333f9e2bd93beca15ed05449308b177370b54977b"
 target = "aarch64-apple-darwin"
-generator = "1.1.6"
+generator = "1.1.11"
 
 [root_dependencies]
 "言录" = "言录@1.0.0#4aa44851d793-c54abeddd65b8ba4"

@@ -1,0 +1,93 @@
+引「../src/言访.yx」为 言访；
+
+引「标准:Base64」为 Base64；
+
+引「标准:字节」为 字节；
+
+引「标准:测试」为 测试；
+
+引「标准:文字」为 文字；
+
+测试.相等（言访.规范方法（「 patch 」），「PATCH」）；
+
+测试.相等（言访.是安全方法（「GET」），真）；
+
+测试.相等（言访.是幂等方法（「put」），真）；
+
+测试.相等（言访.编码查询（{「页」：2，「标签」：【「言序」，「HTTP」】}），「%E6%A0%87%E7%AD%BE=%E8%A8%80%E5%BA%8F&%E6%A0%87%E7%AD%BE=HTTP&%E9%A1%B5=2」）；
+
+测试.相等（言访.编码表单（{「姓名」：「青青 子衿」}），「%E5%A7%93%E5%90%8D=%E9%9D%92%E9%9D%92+%E5%AD%90%E8%A1%BF」）；
+
+测试.相等（言访.构建地址（「https://api.example.com/v1/」，「users」，{「active」：真，「q」：「言序」}），「https://api.example.com/v1/users?active=true&q=%E8%A8%80%E5%BA%8F」）；
+
+定 首部：典 为 言访.合并首部（{「Accept」：「application/json」}，{「X-Request-ID」：「r-1」}）；
+
+测试.相等（首部【「accept」】，「application/json」）；
+
+测试.相等（首部【「x-request-id」】，「r-1」）；
+
+测试.相等（言访.Cookie首部（{「session」：「abc」，「theme」：「dark」}），「session=abc; theme=dark」）；
+
+测试.相等（言访.Basic认证（「user」，「pass」），（「Basic 」 加 Base64.编码（「user:pass」）））；
+
+测试.相等（言访.Bearer认证（「abc.DEF_123-~」），「Bearer abc.DEF_123-~」）；
+
+定 边界：文 为 「yanxu-fixed-boundary-123」；
+
+定 编码后：典 为 言访.编码Multipart（【言访.Multipart文字项（「说明」，「子衿」），言访.Multipart文件项（「附件」，「note.txt」，「text/plain」，字节.从文字（「hello」））】，边界）；
+
+定 Multipart文：文 为 字节.转文字（编码后【「正文」】）；
+
+测试.断言（（长度（文字.分割（Multipart文，「name="说明"」）） 大于 1），「Multipart 应包含字段名」）；
+
+测试.断言（（长度（文字.分割（Multipart文，「filename="note.txt"」）） 大于 1），「Multipart 应包含文件名」）；
+
+测试.断言（（长度（文字.分割（Multipart文，「hello」）） 大于 1），「Multipart 应包含文件内容」）；
+
+测试.断言（（长度（文字.分割（Multipart文，（（「--」 加 边界） 加 「--」））） 大于 1），「Multipart 应包含终止边界」）；
+
+测试.相等（编码后【「内容类型」】，（「multipart/form-data; boundary=」 加 边界））；
+
+法 取错（操作：法）：典 则
+    试 则
+        操作（）；
+    救 所误 则
+        归 言访.错误详情（所误）；
+    终
+    归 {}；
+终
+
+法 非法方法（）：空 则
+    言访.规范方法（「GET\nX: y」）；
+    归 空；
+终
+
+法 非法地址（）：空 则
+    言访.构建地址（「」，「file:///etc/passwd」，{}）；
+    归 空；
+终
+
+法 非法首部（）：空 则
+    言访.规范首部（{「X-Test」：「ok\nbad」}）；
+    归 空；
+终
+
+法 保留首部（）：空 则
+    言访.规范首部（{「Host」：「example.com」}）；
+    归 空；
+终
+
+法 非法认证（）：空 则
+    言访.Basic认证（「bad:user」，「secret」）；
+    归 空；
+终
+
+测试.相等（取错（非法方法）【「代码」】，「YANFANG_METHOD」）；
+
+测试.相等（取错（非法地址）【「代码」】，「YANFANG_URL_SCHEME」）；
+
+测试.相等（取错（非法首部）【「代码」】，「YANFANG_HEADER_VALUE」）；
+
+测试.相等（取错（保留首部）【「代码」】，「YANFANG_HEADER_RESERVED」）；
+
+测试.相等（取错（非法认证）【「代码」】，「YANFANG_AUTH_BASIC_USER」）；

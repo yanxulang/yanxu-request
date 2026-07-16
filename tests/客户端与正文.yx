@@ -1,0 +1,142 @@
+引「../src/言访.yx」为 言访；
+
+引「标准:Base64」为 Base64；
+
+引「标准:JSON」为 JSON；
+
+引「标准:字节」为 字节；
+
+引「标准:测试」为 测试；
+
+引「标准:文字」为 文字；
+
+法 响应（状态：数，地址：文，内容类型：文，正文：文）：典 则
+    归 {「状态」：状态，「地址」：地址，「首部」：{「content-type」：内容类型}，「正文」：字节.从文字（正文）}；
+终
+
+定 Mock 为 言访.Mock传输（）；
+
+逐 方法：文 于 【「GET」，「POST」，「PUT」，「PATCH」，「DELETE」，「HEAD」，「OPTIONS」，「PROPFIND」】 则
+    Mock.排响应（响应（200，「https://api.example.com/ok」，「text/plain」，方法））；
+终
+
+定 客户 为 言访.客户端（）.基础地址（「https://api.example.com/v1/」）.默认首部（{「Accept」：「application/json」}）.总超时（5000）.最大响应字节（2048）.使用传输（Mock）；
+
+测试.相等（客户.取（「users」）.发送（）.文字正文（），「GET」）；
+
+测试.相等（客户.发文（「users」）.发送（）.文字正文（），「POST」）；
+
+测试.相等（客户.全量更新（「users/1」）.发送（）.文字正文（），「PUT」）；
+
+测试.相等（客户.修补（「users/1」）.发送（）.文字正文（），「PATCH」）；
+
+测试.相等（客户.删除（「users/1」）.发送（）.文字正文（），「DELETE」）；
+
+测试.相等（客户.取首部（「users/1」）.发送（）.文字正文（），「HEAD」）；
+
+测试.相等（客户.OPTIONS（「users」）.发送（）.文字正文（），「OPTIONS」）；
+
+测试.相等（客户.请求（「PROPFIND」，「dav」）.发送（）.文字正文（），「PROPFIND」）；
+
+测试.相等（Mock.请求数（），8）；
+
+测试.相等（Mock.各请求（）【0】【「地址」】，「https://api.example.com/v1/users」）；
+
+测试.相等（Mock.各请求（）【0】【「首部」】【「accept」】，「application/json」）；
+
+定 正文Mock 为 言访.Mock传输（）；
+
+逐 次：数 于 【0，1，2，3，4，5】 则
+    正文Mock.排响应（响应（201，「https://api.example.com/items」，「application/json」，「{"ok":true}」））；
+终
+
+定 正文客户 为 言访.客户端（）.基础地址（「https://api.example.com/」）.使用传输（正文Mock）；
+
+定 JSON结果 为 正文客户.POST（「items」）.查询参数（{「page」：2，「tag」：【「a」，「b」】}）.Cookie（{「session」：「abc」}）.JSON正文（{「姓名」：「子衿」}）.请求编号（「req-json-1」）.上下文（{「trace」：「t-1」}）.发送（）；
+
+测试.相等（JSON结果.状态，201）；
+
+定 JSON请求：典 为 正文Mock.各请求（）【0】；
+
+测试.相等（JSON请求【「地址」】，「https://api.example.com/items?page=2&tag=a&tag=b」）；
+
+测试.相等（JSON请求【「首部」】【「content-type」】，「application/json; charset=utf-8」）；
+
+测试.相等（JSON请求【「首部」】【「cookie」】，「session=abc」）；
+
+测试.相等（JSON请求【「首部」】【「x-request-id」】，「req-json-1」）；
+
+测试.相等（JSON.解析（字节.转文字（JSON请求【「正文」】））【「姓名」】，「子衿」）；
+
+测试.相等（JSON请求【「上下文」】【「trace」】，「t-1」）；
+
+正文客户.发文（「yanju」）.言据正文（{「姓名」：「子衿」}）.发送（）；
+
+定 言据请求：典 为 正文Mock.各请求（）【1】；
+
+测试.相等（言据请求【「首部」】【「content-type」】，「application/vnd.yanxu.yanju; version=1; charset=utf-8」）；
+
+测试.相等（字节.转文字（言据请求【「正文」】），「据【「姓名\」：「子衿\」】」）；
+
+正文客户.发文（「form」）.表单正文（{「q」：「青青 子衿」}）.发送（）；
+
+定 表单请求：典 为 正文Mock.各请求（）【2】；
+
+测试.相等（表单请求【「首部」】【「content-type」】，「application/x-www-form-urlencoded; charset=utf-8」）；
+
+测试.相等（字节.转文字（表单请求【「正文」】），「q=%E9%9D%92%E9%9D%92+%E5%AD%90%E8%A1%BF」）；
+
+正文客户.发文（「text」）.文字正文（「hello」）.Basic认证（「user」，「pass」）.发送（）；
+
+定 文字请求：典 为 正文Mock.各请求（）【3】；
+
+测试.相等（文字请求【「首部」】【「authorization」】，（「Basic 」 加 Base64.编码（「user:pass」）））；
+
+测试.相等（字节.转文字（文字请求【「正文」】），「hello」）；
+
+正文客户.发文（「multipart」）.加Multipart文字（「说明」，「子衿」）.加Multipart文件（「附件」，「note.bin」，「application/octet-stream」，字节.从数列（【0，1，2，255】））.发送（）；
+
+定 Multipart请求：典 为 正文Mock.各请求（）【4】；
+
+测试.断言（（字节.长度（Multipart请求【「正文」】） 大于 4），「Multipart 应包含封装边界」）；
+
+测试.断言（文字.始于（Multipart请求【「首部」】【「content-type」】，「multipart/form-data; boundary=yanxu-」），「Multipart Content-Type 应包含随机边界」）；
+
+法 自定义认证（请求：典）：典 则
+    置 请求【「首部」】【「authorization」】 为 「Signature test」；
+    归 请求；
+终
+
+正文客户.取（「signed」）.自定义认证（自定义认证）.发送（）；
+
+测试.相等（正文Mock.各请求（）【5】【「首部」】【「authorization」】，「Signature test」）；
+
+法 取错（操作：法）：典 则
+    试 则
+        操作（）；
+    救 所误 则
+        归 言访.错误详情（所误）；
+    终
+    归 {}；
+终
+
+法 正文冲突（）：空 则
+    正文客户.发文（「bad」）.文字正文（「a」）.JSON正文（{「b」：1}）；
+    归 空；
+终
+
+法 不支持细分超时（）：空 则
+    言访.客户端（）.取（「https://example.com/」）.连接超时（100）.发送（）；
+    归 空；
+终
+
+法 不支持关闭重定向（）：空 则
+    言访.客户端（）.跟随重定向（假）.取（「https://example.com/」）.发送（）；
+    归 空；
+终
+
+测试.相等（取错（正文冲突）【「代码」】，「YANFANG_BODY_CONFLICT」）；
+
+测试.相等（取错（不支持细分超时）【「代码」】，「YANFANG_TIMEOUT_UNSUPPORTED」）；
+
+测试.相等（取错（不支持关闭重定向）【「代码」】，「YANFANG_REDIRECT_UNSUPPORTED」）；
