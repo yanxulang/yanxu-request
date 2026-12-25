@@ -35,8 +35,8 @@ jobs:
           test "$(find examples -type f -name '*.yx' | wc -l)" -eq 2
           test "$(find benchmarks -type f -name '*.yx' | wc -l)" -eq 1
           test "$(find integration -type f -name '*.yx' | wc -l)" -eq 1
-          grep -F '版本 = "1.0.0"' 言序.toml
-          grep -F '公 定 版本：文 为 「1.0.0」；' src/言访.yx
+          grep -F '版本 = "1.1.0"' 言序.toml
+          grep -F '公 定 版本：文 为 「1.1.0」；' src/言访.yx
           grep -F '言序 = ">=1.2.1"' 言序.toml
           grep -F '许可 = "MIT"' 言序.toml
           grep -F '文件 = []' 言序.toml
