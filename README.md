@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Yanxu 1.2.1+](https://img.shields.io/badge/言序-1.2.1%2B-b33.svg)](https://github.com/yanxulang/yanxu)
 
-`yanxu-request`（中文包名“言访”）是言序的现代 HTTP 客户端库。稳定版 `1.0.0` 提供有界请求构建、真实 HTTP/HTTPS 传输、JSON 与言据、认证、重试、中间件、脱敏日志、可注入传输以及确定性的录制回放。
+`yanxu-request`（中文包名“言访”）是言序的现代 HTTP 客户端库。稳定版 `1.1.0` 提供有界请求构建、真实 HTTP/HTTPS 传输、JSON 与言据、认证、重试、中间件、脱敏日志、可注入传输以及确定性的录制回放。
 
 ## 主要能力
 
