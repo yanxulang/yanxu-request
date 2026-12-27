@@ -10,7 +10,7 @@
 
 引「标准:文字」为 文字；
 
-法 响应（状态：数，地址：文，内容类型：文，正文：文）：典 则
+法 响应（状态：数，地址：文，内容类型：文，正文：文）：典<文，任意> 则
     归 {「状态」：状态，「地址」：地址，「首部」：{「content-type」：内容类型}，「正文」：字节.从文字（正文）}；
 终
 
@@ -56,7 +56,7 @@
 
 测试.相等（JSON结果.状态，201）；
 
-定 JSON请求：典 为 正文Mock.各请求（）【0】；
+定 JSON请求：典<文，任意> 为 正文Mock.各请求（）【0】；
 
 测试.相等（JSON请求【「地址」】，「https://api.example.com/items?page=2&tag=a&tag=b」）；
 
@@ -72,7 +72,7 @@
 
 正文客户.发文（「yanju」）.言据正文（{「姓名」：「子衿」}）.发送（）；
 
-定 言据请求：典 为 正文Mock.各请求（）【1】；
+定 言据请求：典<文，任意> 为 正文Mock.各请求（）【1】；
 
 测试.相等（言据请求【「首部」】【「content-type」】，「application/vnd.yanxu.yanju; version=1; charset=utf-8」）；
 
@@ -80,7 +80,7 @@
 
 正文客户.发文（「form」）.表单正文（{「q」：「青青 子衿」}）.发送（）；
 
-定 表单请求：典 为 正文Mock.各请求（）【2】；
+定 表单请求：典<文，任意> 为 正文Mock.各请求（）【2】；
 
 测试.相等（表单请求【「首部」】【「content-type」】，「application/x-www-form-urlencoded; charset=utf-8」）；
 
@@ -88,7 +88,7 @@
 
 正文客户.发文（「text」）.文字正文（「hello」）.Basic认证（「user」，「pass」）.发送（）；
 
-定 文字请求：典 为 正文Mock.各请求（）【3】；
+定 文字请求：典<文，任意> 为 正文Mock.各请求（）【3】；
 
 测试.相等（文字请求【「首部」】【「authorization」】，（「Basic 」 加 Base64.编码（「user:pass」）））；
 
@@ -96,13 +96,13 @@
 
 正文客户.发文（「multipart」）.加Multipart文字（「说明」，「子衿」）.加Multipart文件（「附件」，「note.bin」，「application/octet-stream」，字节.从数列（【0，1，2，255】））.发送（）；
 
-定 Multipart请求：典 为 正文Mock.各请求（）【4】；
+定 Multipart请求：典<文，任意> 为 正文Mock.各请求（）【4】；
 
 测试.断言（（字节.长度（Multipart请求【「正文」】） 大于 4），「Multipart 应包含封装边界」）；
 
 测试.断言（文字.始于（Multipart请求【「首部」】【「content-type」】，「multipart/form-data; boundary=yanxu-」），「Multipart Content-Type 应包含随机边界」）；
 
-法 自定义认证（请求：典）：典 则
+法 自定义认证（请求：典<文，任意>）：典<文，任意> 则
     置 请求【「首部」】【「authorization」】 为 「Signature test」；
     归 请求；
 终
@@ -111,7 +111,7 @@
 
 测试.相等（正文Mock.各请求（）【5】【「首部」】【「authorization」】，「Signature test」）；
 
-法 取错（操作：法）：典 则
+法 取错（操作：法）：典<文，任意> 则
     试 则
         操作（）；
     救 所误 则
