@@ -28,7 +28,7 @@
 
 测试.相等（言访.Cookie首部（{「session」：「abc」，「theme」：「dark」}），「session=abc; theme=dark」）；
 
-测试.相等（言访.Basic认证（「user」，「pass」），（「Basic 」 加 Base64.编码（「user:pass」）））；
+测试.相等（言访.Basic认证（「user」，「pass」），「Basic 」 加 Base64.编码（「user:pass」））；
 
 测试.相等（言访.Bearer认证（「abc.DEF_123-~」），「Bearer abc.DEF_123-~」）；
 
@@ -38,15 +38,15 @@
 
 定 Multipart文：文 为 字节.转文字（编码后【「正文」】）；
 
-测试.断言（（长度（文字.分割（Multipart文，「name="说明"」）） 大于 1），「Multipart 应包含字段名」）；
+测试.断言（长度（文字.分割（Multipart文，「name="说明"」）） 大于 1，「Multipart 应包含字段名」）；
 
-测试.断言（（长度（文字.分割（Multipart文，「filename="note.txt"」）） 大于 1），「Multipart 应包含文件名」）；
+测试.断言（长度（文字.分割（Multipart文，「filename="note.txt"」）） 大于 1，「Multipart 应包含文件名」）；
 
-测试.断言（（长度（文字.分割（Multipart文，「hello」）） 大于 1），「Multipart 应包含文件内容」）；
+测试.断言（长度（文字.分割（Multipart文，「hello」）） 大于 1，「Multipart 应包含文件内容」）；
 
-测试.断言（（长度（文字.分割（Multipart文，（（「--」 加 边界） 加 「--」））） 大于 1），「Multipart 应包含终止边界」）；
+测试.断言（长度（文字.分割（Multipart文，「--」 加 边界 加 「--」）） 大于 1，「Multipart 应包含终止边界」）；
 
-测试.相等（编码后【「内容类型」】，（「multipart/form-data; boundary=」 加 边界））；
+测试.相等（编码后【「内容类型」】，「multipart/form-data; boundary=」 加 边界）；
 
 法 取错（操作：法）：典<文，任意> 则
     试 则
@@ -58,7 +58,7 @@
 终
 
 法 非法方法（）：空 则
-    言访.规范方法（「GET\nX: y」）；
+    言访.规范方法（「GET\r\nX: y」）；
     归 空；
 终
 
@@ -68,7 +68,7 @@
 终
 
 法 非法首部（）：空 则
-    言访.规范首部（{「X-Test」：「ok\nbad」}）；
+    言访.规范首部（{「X-Test」：「ok\r\nbad」}）；
     归 空；
 终
 

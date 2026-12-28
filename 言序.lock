@@ -1,42 +1,42 @@
 lock_version = 2
-manifest_checksum = "384c2437765a8b80c64a11e6baca8b2cc10673caa256de33675995454b078fe2"
+manifest_checksum = "866f28ee18101cc1f4ace16e3774e9a9d6331bdbaf5be906094499d71cfa1373"
 target = "x86_64-unknown-linux-gnu"
-generator = "1.2.1"
+generator = "2.0.0"
 
 [root_dependencies]
-"言录" = "言录@1.0.0#4aa44851d793-c54abeddd65b8ba4"
-"言据" = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
-"言韧" = "言韧@1.0.0#283420c6a05e-cd0ac68482a8e8e4"
+"言录" = "言录@2.0.0#4aa44851d793-2547294b451c8860"
+"言据" = "言据@2.0.0#9f376cc5bbdb-2c3133c3671e9d78"
+"言韧" = "言韧@2.0.0#283420c6a05e-e1f909d2b8e2c655"
 
 [root_dev_dependencies]
 
 [[package]]
-id = "言录@1.0.0#4aa44851d793-c54abeddd65b8ba4"
+id = "言录@2.0.0#4aa44851d793-2547294b451c8860"
 name = "言录"
-version = "1.0.0"
+version = "2.0.0"
 source = "git:https://github.com/yanxulang/yanxu-log.git"
-revision = "6922c55e52b6c18f0c676519f022bc980905b9a6"
-checksum = "c54abeddd65b8ba4c3ffe45e3715683d5a3939390344d02c37f7e6fa88dae73e"
+revision = "93e1e4908762d50ebe6811c1d508487094ebd0ef"
+checksum = "2547294b451c8860da7ce72c517b63944c3b9bbbd4657e826c9cac70e09958c4"
 entry = "src/言录.yx"
 target = "x86_64-unknown-linux-gnu"
-minimum_yanxu = ">=1.1.6"
+minimum_yanxu = ">=2.0.0"
 
 [package.dependencies]
-"言据" = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
+"言据" = "言据@2.0.0#9f376cc5bbdb-2c3133c3671e9d78"
 
 [package.exports]
 "默认" = "src/言录.yx"
 
 [[package]]
-id = "言据@1.2.0#9f376cc5bbdb-def74ca3b32fd504"
+id = "言据@2.0.0#9f376cc5bbdb-2c3133c3671e9d78"
 name = "言据"
-version = "1.2.0"
+version = "2.0.0"
 source = "git:https://github.com/yanxulang/yanju.git"
-revision = "8d5c206982325ae8ff9a258c87368f308bcd393a"
-checksum = "def74ca3b32fd5040bccce9ecd79fb139ce290a4e65a1def1f8b8deb3ae4732d"
+revision = "575a538482c7c664a1ca1836b0cd6749c0488ac6"
+checksum = "2c3133c3671e9d7888bef5611bd42bb87555d70b76522b3ce4fd0aeea3892ab6"
 entry = "src/言据.yx"
 target = "x86_64-unknown-linux-gnu"
-minimum_yanxu = ">=1.1.6"
+minimum_yanxu = ">=2.0.0"
 
 [package.dependencies]
 
@@ -44,15 +44,15 @@ minimum_yanxu = ">=1.1.6"
 "默认" = "src/言据.yx"
 
 [[package]]
-id = "言韧@1.0.0#283420c6a05e-cd0ac68482a8e8e4"
+id = "言韧@2.0.0#283420c6a05e-e1f909d2b8e2c655"
 name = "言韧"
-version = "1.0.0"
+version = "2.0.0"
 source = "git:https://github.com/yanxulang/yanxu-retry.git"
-revision = "48c77a650a9a22a790e38be28b2d08ad7fc89128"
-checksum = "cd0ac68482a8e8e4698699fd7a2f8d9e95226b1c6aec664220d690413d84bb65"
+revision = "e52069f40c28bd7401b60668c62f6b6aec718c56"
+checksum = "e1f909d2b8e2c655d33edfd51eafed45ced1a10d43f1255b90b8443ce654264e"
 entry = "src/言韧.yx"
 target = "x86_64-unknown-linux-gnu"
-minimum_yanxu = ">=1.1.6"
+minimum_yanxu = ">=2.0.0"
 
 [package.dependencies]
 

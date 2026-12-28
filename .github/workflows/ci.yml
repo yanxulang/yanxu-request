@@ -21,23 +21,23 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu/toolchain
-          ref: v1.2.1
+          ref: v2.0.0
       - name: 构建当前稳定言序
-        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --bin yanxu
+        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
       - name: 清单、权限与文档结构
         shell: sh
         run: |
           set -eu
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/debug/yanxu"
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           "$yanxu" 包 .
           for file in README.md LICENSE CHANGELOG.md COMPATIBILITY.md SECURITY.md CONTRIBUTING.md docs/API.md docs/GUIDE.md docs/ARCHITECTURE.md docs/ERRORS.md docs/PERFORMANCE.md docs/SECURITY_MODEL.md docs/RELEASE_NOTES_1.0.0.md; do test -s "$file"; done
           test "$(find tests -type f -name '*.yx' | wc -l)" -eq 8
           test "$(find examples -type f -name '*.yx' | wc -l)" -eq 2
           test "$(find benchmarks -type f -name '*.yx' | wc -l)" -eq 1
           test "$(find integration -type f -name '*.yx' | wc -l)" -eq 1
-          grep -F '版本 = "1.1.0"' 言序.toml
-          grep -F '公 定 版本：文 为 「1.1.0」；' src/言访.yx
-          grep -F '言序 = ">=1.2.1"' 言序.toml
+          grep -F '版本 = "2.0.0"' 言序.toml
+          grep -F '公 定 版本：文 为 「2.0.0」；' src/言访.yx
+          grep -F '言序 = ">=2.0.0"' 言序.toml
           grep -F '许可 = "MIT"' 言序.toml
           grep -F '文件 = []' 言序.toml
           grep -F '网络 = []' 言序.toml
@@ -50,7 +50,7 @@ jobs:
         shell: sh
         run: |
           set -eu
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/debug/yanxu"
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           find src tests examples benchmarks integration -type f -name '*.yx' -print | while IFS= read -r file; do
             "$yanxu" 格 "$file" | cmp - "$file"
             "$yanxu" 查 "$file"
@@ -66,7 +66,7 @@ jobs:
         shell: sh
         run: |
           set -eu
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/debug/yanxu"
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           "$yanxu" 试 tests --json > "$RUNNER_TEMP/spec.json"
           jq -e '.summary.failed == 0 and .summary.passed == 8' "$RUNNER_TEMP/spec.json"
@@ -92,7 +92,7 @@ jobs:
           test -z "$(git ls-files --others --exclude-standard)"
 
   integration:
-    name: 回环 HTTP 与 HTTPS · 言序 1.2.1
+    name: 回环 HTTP 与 HTTPS · 言序 2.0.0
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -101,52 +101,60 @@ jobs:
         with:
           repository: YanXuLang/yanxu
           path: .yanxu-integration
-          ref: v1.2.1
+          ref: v2.0.0
       - name: 构建最低言序工具链
-        run: cargo build --manifest-path .yanxu-integration/Cargo.toml --locked --bin yanxu
+        run: cargo build --manifest-path .yanxu-integration/Cargo.toml --locked --release --bin yanxu
       - name: 状态、正文、重定向、超时、TLS 与断连
         shell: sh
         run: |
           set -eu
-          yanxu="$GITHUB_WORKSPACE/.yanxu-integration/target/debug/yanxu"
+          yanxu="$GITHUB_WORKSPACE/.yanxu-integration/target/release/yanxu"
           python3 -B integration/本地服务.py --yanxu "$yanxu" --backend tree
           python3 -B integration/本地服务.py --yanxu "$yanxu" --backend vm
 
   compatibility:
-    name: 言序 1.2.1 · ${{ matrix.os }}
+    name: 言序 2.0.0 · ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, macos-15, windows-latest]
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6
         with:
           repository: YanXuLang/yanxu
           path: .yanxu-minimum
-          ref: v1.2.1
+          ref: v2.0.0
       - name: 构建最低言序
-        run: cargo build --manifest-path .yanxu-minimum/Cargo.toml --locked --bin yanxu
+        run: cargo build --manifest-path .yanxu-minimum/Cargo.toml --locked --release --bin yanxu
       - name: 跨平台兼容验证
         shell: bash
         run: |
           set -euo pipefail
           if [[ "$RUNNER_OS" == "Windows" ]]; then
-            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/debug/yanxu.exe"
+            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/release/yanxu.exe"
             export YANXU_CACHE="$(cygpath -w "$RUNNER_TEMP/yanxu-cache")"
+            export GIT_CONFIG_COUNT=2
+            export GIT_CONFIG_KEY_0=core.autocrlf
+            export GIT_CONFIG_VALUE_0=false
+            export GIT_CONFIG_KEY_1=core.eol
+            export GIT_CONFIG_VALUE_1=lf
           else
-            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/debug/yanxu"
+            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/release/yanxu"
             export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           fi
           "$yanxu" --version
           "$yanxu" 包 .
+          cp 言序.lock "$RUNNER_TEMP/lock.before"
+          "$yanxu" 包 锁 .
+          "$yanxu" 包 锁 --离线 .
           find src tests examples benchmarks integration -type f -name '*.yx' -print | while IFS= read -r file; do
             "$yanxu" 格 "$file" | cmp - "$file"
             "$yanxu" 查 "$file"
           done
-          "$yanxu" 试 tests --json > "$RUNNER_TEMP/spec.json"
+          "$yanxu" 试 tests --并发 1 --超时 30000 --json > "$RUNNER_TEMP/spec.json"
           jq -e '.summary.failed == 0 and .summary.passed == 8' "$RUNNER_TEMP/spec.json"
           for file in tests/*.yx; do printf '字节码规格：%s\n' "$file"; "$yanxu" 字节 "$file"; done
           for file in examples/*.yx; do
@@ -157,9 +165,6 @@ jobs:
           "$yanxu" 字节 benchmarks/请求编码.yx
           "$yanxu" 兼容 tests --json > "$RUNNER_TEMP/tests-compat.json"
           jq -e '[.cases[].passed] | all' "$RUNNER_TEMP/tests-compat.json"
-          cp 言序.lock "$RUNNER_TEMP/lock.before"
-          "$yanxu" 包 锁 .
-          "$yanxu" 包 锁 --离线 .
           "$yanxu" 编 . -o "$RUNNER_TEMP/yanxu-request.yxb" --release
           test -s "$RUNNER_TEMP/yanxu-request.yxb"
           sed -e '/^generator = /d' -e '/^target = /d' "$RUNNER_TEMP/lock.before" > "$RUNNER_TEMP/lock.expected"
