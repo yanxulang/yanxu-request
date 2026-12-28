@@ -90,7 +90,7 @@
 
 定 文字请求：典<文，任意> 为 正文Mock.各请求（）【3】；
 
-测试.相等（文字请求【「首部」】【「authorization」】，（「Basic 」 加 Base64.编码（「user:pass」）））；
+测试.相等（文字请求【「首部」】【「authorization」】，「Basic 」 加 Base64.编码（「user:pass」））；
 
 测试.相等（字节.转文字（文字请求【「正文」】），「hello」）；
 
@@ -98,7 +98,7 @@
 
 定 Multipart请求：典<文，任意> 为 正文Mock.各请求（）【4】；
 
-测试.断言（（字节.长度（Multipart请求【「正文」】） 大于 4），「Multipart 应包含封装边界」）；
+测试.断言（字节.长度（Multipart请求【「正文」】） 大于 4，「Multipart 应包含封装边界」）；
 
 测试.断言（文字.始于（Multipart请求【「首部」】【「content-type」】，「multipart/form-data; boundary=yanxu-」），「Multipart Content-Type 应包含随机边界」）；
 
