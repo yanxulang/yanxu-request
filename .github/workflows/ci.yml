@@ -23,12 +23,12 @@ jobs:
           path: .yanxu/toolchain
           ref: v2.0.0
       - name: 构建当前稳定言序
-        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --bin yanxu
+        run: cargo build --manifest-path .yanxu/toolchain/Cargo.toml --locked --release --bin yanxu
       - name: 清单、权限与文档结构
         shell: sh
         run: |
           set -eu
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/debug/yanxu"
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           "$yanxu" 包 .
           for file in README.md LICENSE CHANGELOG.md COMPATIBILITY.md SECURITY.md CONTRIBUTING.md docs/API.md docs/GUIDE.md docs/ARCHITECTURE.md docs/ERRORS.md docs/PERFORMANCE.md docs/SECURITY_MODEL.md docs/RELEASE_NOTES_1.0.0.md; do test -s "$file"; done
           test "$(find tests -type f -name '*.yx' | wc -l)" -eq 8
@@ -50,7 +50,7 @@ jobs:
         shell: sh
         run: |
           set -eu
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/debug/yanxu"
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           find src tests examples benchmarks integration -type f -name '*.yx' -print | while IFS= read -r file; do
             "$yanxu" 格 "$file" | cmp - "$file"
             "$yanxu" 查 "$file"
@@ -66,7 +66,7 @@ jobs:
         shell: sh
         run: |
           set -eu
-          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/debug/yanxu"
+          yanxu="$GITHUB_WORKSPACE/.yanxu/toolchain/target/release/yanxu"
           export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           "$yanxu" 试 tests --json > "$RUNNER_TEMP/spec.json"
           jq -e '.summary.failed == 0 and .summary.passed == 8' "$RUNNER_TEMP/spec.json"
@@ -103,12 +103,12 @@ jobs:
           path: .yanxu-integration
           ref: v2.0.0
       - name: 构建最低言序工具链
-        run: cargo build --manifest-path .yanxu-integration/Cargo.toml --locked --bin yanxu
+        run: cargo build --manifest-path .yanxu-integration/Cargo.toml --locked --release --bin yanxu
       - name: 状态、正文、重定向、超时、TLS 与断连
         shell: sh
         run: |
           set -eu
-          yanxu="$GITHUB_WORKSPACE/.yanxu-integration/target/debug/yanxu"
+          yanxu="$GITHUB_WORKSPACE/.yanxu-integration/target/release/yanxu"
           python3 -B integration/本地服务.py --yanxu "$yanxu" --backend tree
           python3 -B integration/本地服务.py --yanxu "$yanxu" --backend vm
 
@@ -128,16 +128,16 @@ jobs:
           path: .yanxu-minimum
           ref: v2.0.0
       - name: 构建最低言序
-        run: cargo build --manifest-path .yanxu-minimum/Cargo.toml --locked --bin yanxu
+        run: cargo build --manifest-path .yanxu-minimum/Cargo.toml --locked --release --bin yanxu
       - name: 跨平台兼容验证
         shell: bash
         run: |
           set -euo pipefail
           if [[ "$RUNNER_OS" == "Windows" ]]; then
-            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/debug/yanxu.exe"
+            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/release/yanxu.exe"
             export YANXU_CACHE="$(cygpath -w "$RUNNER_TEMP/yanxu-cache")"
           else
-            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/debug/yanxu"
+            yanxu="$GITHUB_WORKSPACE/.yanxu-minimum/target/release/yanxu"
             export YANXU_CACHE="$RUNNER_TEMP/yanxu-cache"
           fi
           "$yanxu" --version
